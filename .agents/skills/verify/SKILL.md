@@ -36,3 +36,17 @@ explicitly part of the requested deliverable.
 Preserve the validation boundary: passing focused assertions, full local gates,
 hosted CI, and actual consumer execution support different claims. Use fresh
 results after relevant edits, and state any limitation with the authorized delivery.
+
+Before the aggregate application gate, inspect `.check.exs`: its explicit
+`deps_get` lane fetches dependencies, and `package_consumer` invokes
+`scripts/verify_package.exs`, which builds/extracts a package and prepares fresh
+consumers. `--no-retry` does not make those operations source-only. Preserve the
+mandatory application gate when authorized and available; under no-install or
+no-build constraints report that gate blocked rather than running setup stages.
+Guidance-only checks use installed YAML/reference/routing tools without it.
+
+When a public temporal contract changes, identify the actual civil/provider and
+cursor checks in the packaged script and the affected notebooks. Tie reused
+results to unchanged source, lock, script/assertions, archive bytes and toolchain.
+Track new temporary consumers/outputs and clean only that run's owned artifacts;
+never remove shared dependencies/build output or retained evidence to obtain space.

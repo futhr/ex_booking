@@ -48,3 +48,12 @@ application. Report only observed gate results; use
 [SP.07](../../../docs/specs/SP.07-validation.md) to identify missing proof.
 Rank findings by concrete consequence and confidence, without invented scores.
 If no issue is found, state the reviewed scope and remaining limitations.
+
+For civil/provider or continuation changes, use
+[temporal proof](../temporal-proof/SKILL.md): inspect complete ambiguity sets,
+original UTC/local positions, policy and horizon order, immutable provider context
+and stale cursor-basis refusal. `test/ex_booking/civil_multiplicity_test.exs`
+exercises more-than-two folds and malformed native returns;
+`test/ex_booking/occurrences_test.exs` distinguishes original occurrences from
+clipped availability and tests global count/continuation. These are different
+claims from a consumer atomically reserving a returned slot.

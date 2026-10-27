@@ -49,3 +49,11 @@ Load mechanism-specific contracts as needed:
 Update the owning spec and affected task acceptance items with the behavior.
 Refresh relevant examples and notebook outputs. Mark tasks complete only from
 observed evidence, and report focused results and unavailable proof at delivery.
+
+For provider/civil queries or recurrence continuation, select
+[temporal proof](../temporal-proof/SKILL.md). Read the complete native provider
+shape, immutable context and public query options rather than assuming a
+Calendar database always yields one or two instants. Preserve original
+occurrence coordinates and policy-before-horizon behavior, and reject a changed
+cursor basis. Use the civil multiplicity and occurrence assertions as the
+starting regression rather than adding caller-side truncation or reordering.
