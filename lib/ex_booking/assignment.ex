@@ -147,14 +147,9 @@ defmodule ExBooking.Assignment do
     routing_context = Keyword.get(opts, :routing_context, %{})
 
     with {:ok, scored} <- score_resources(resources, scorer, routing_context) do
-      ranked =
-        Enum.sort_by(
-          scored,
-          fn {resource, score} -> sort_key(resource, strategy, score) end,
-          &(compare_key(&1, &2) != :gt)
-        )
+      key = fn {resource, score} -> sort_key(resource, strategy, score) end
 
-      case select(Enum.map(ranked, &elem(&1, 0)), opts) do
+      case select(scored, key, opts) do
         [] -> {:error, :no_eligible_resource}
         selected -> {:ok, selected}
       end
@@ -228,13 +223,27 @@ defmodule ExBooking.Assignment do
 
   defp weighted?(_), do: false
 
-  defp select(ranked, opts) do
-    case Keyword.get(opts, :participants, :one) do
-      :one -> Enum.take(ranked, 1)
-      :collective -> ranked
-      :pool -> take_capacity(ranked, Keyword.get(opts, :capacity_required, 1))
+  defp select(scored, key, opts) do
+    case opts[:participants] do
+      :one ->
+        {winner, _} = Enum.min_by(scored, key, &precedes?/2)
+        [winner]
+
+      :collective ->
+        rank(scored, key)
+
+      :pool ->
+        take_capacity(rank(scored, key), opts[:capacity_required])
     end
   end
+
+  defp rank(scored, key) do
+    scored
+    |> Enum.sort_by(key, &precedes?/2)
+    |> Enum.map(&elem(&1, 0))
+  end
+
+  defp precedes?(left, right), do: compare_key(left, right) != :gt
 
   defp take_capacity(resources, required) do
     {selected, remaining} =

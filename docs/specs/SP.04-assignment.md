@@ -6,7 +6,7 @@ ex_booking:
   status: normative
   priority: high
   created: "2026-07-08"
-  updated: "2026-09-05"
+  updated: "2026-12-12"
   tags: ["assignment", "fairness", "round-robin", "scoring-hook"]
   depends_on: ["R.01", "SP.01"]
 ---
@@ -71,7 +71,11 @@ escapes the kernel or reaches sorting.
 
 ### Selection algorithm (normative)
 
-Given eligible (free) resources, the winner is chosen by this exact sort:
+The ranking below defines the result for all participant modes. For `:one`,
+select the minimum ranking key in one pass after scoring. The winner must
+equal the first resource in the full ranking. Score each resource once in
+input order and return the first scorer error, even if an earlier resource
+would otherwise win.
 
 ```text
 select(resources, slot, opts) =

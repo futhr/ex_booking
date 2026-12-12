@@ -389,6 +389,7 @@ File: `lib/ex_booking/assignment.ex`
 [x] :priority strategy.
 [x] :owner_first strategy with fallback.
 [x] Opaque scorer ranks before strategy key.
+[x] Single-resource selection agrees with the full ranking and preserves scorer errors.
 [x] Routing context is passed to scorer and never inspected by the kernel.
 [x] Final tie-break is resource id ascending.
 [x] Empty eligible resource pool returns :no_eligible_resource.

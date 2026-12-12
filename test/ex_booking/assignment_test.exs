@@ -373,4 +373,46 @@ defmodule ExBooking.AssignmentTest do
 
     refute_received :scored
   end
+
+  property "single selection matches collective order for every strategy" do
+    check all(loads <- list_of(integer(0..10), min_length: 1, max_length: 25)) do
+      resources =
+        Enum.with_index(loads, fn count, index ->
+          resource("r#{index}", %{
+            assignments_count: count,
+            weight: rem(index, 4) + 1,
+            priority: rem(count, 3)
+          })
+        end)
+
+      strategies = [
+        :first_available,
+        :round_robin,
+        :least_recently_booked,
+        :priority,
+        :weighted,
+        {:owner_first, owner_id: "r1", fallback: :weighted}
+      ]
+
+      for strategy <- strategies do
+        opts = [strategy: strategy, scorer: fn r, _ -> rem(r.fairness.assignments_count, 2) end]
+        assert {:ok, [first | _]} = winner(resources, [participants: :collective] ++ opts)
+        assert {:ok, [^first]} = winner(Enum.reverse(resources), opts)
+      end
+    end
+  end
+
+  test "a later scorer error still rejects a single-resource choice" do
+    scorer = fn r, _ ->
+      send(self(), {:scored, r.id})
+      if r.id == "b", do: :bad_score, else: 100
+    end
+
+    assert {:error, {:invalid, :scorer_result, {"b", :bad_score}}} =
+             winner(Enum.map(~w(a b c), &resource/1), scorer: scorer)
+
+    assert_received {:scored, "a"}
+    assert_received {:scored, "b"}
+    refute_received {:scored, _}
+  end
 end
