@@ -18,23 +18,20 @@
 
 ---
 
-ExBooking is the small booking brain you put inside a product that already owns
-people, calendars, CRM records, payments, and workflows. Give it normalized data;
-it answers the hard deterministic questions: which slots are valid, whether a
-requested time still works, which resource should take the booking, and which
-events or intents the consumer app should execute next.
+Pass ExBooking a schedule, the available resources and a snapshot of existing
+bookings. It computes open slots, checks a request against your policies and
+selects the resources for a booking. Lifecycle decisions include the events
+and ordered actions your application can execute.
 
-It has no database, no supervision tree, no provider clients, no jobs, and no
-clock reads. If a decision depends on the current time, the caller passes `now`.
-That makes availability, assignment, holds, cancellation, rescheduling, and
-calendar-data normalization easy to test and safe to replay.
+Supply `now` when a decision depends on the current time. ExBooking starts no
+processes and makes no database or network calls.
 
 ## What It Does
 
 | Capability | Purpose |
 |------------|---------|
 | **Availability assembly** | Expands wall-time rules, applies overrides and blackouts, subtracts buffered busy time, and returns sorted slots. |
-| **DST-safe scheduling** | Resolves ambiguous fall-back times to the first occurrence and snaps spring-forward gaps forward. |
+| **Daylight saving time** | Availability windows use the first occurrence of an ambiguous time and move gaps forward. Recurrence skips nonexistent local times. |
 | **Participant modes** | Supports one-resource, collective, and capacity-aware pool booking. |
 | **Request validation** | Reports all conflicts and policy failures instead of stopping at the first one. |
 | **Assignment** | Picks resources with deterministic first-available, round-robin, least-recently-booked, weighted, priority, owner-first, and scorer-driven strategies. |
@@ -157,17 +154,18 @@ mix run scripts/regen_notebook_outputs.exs
 
 ## Boundary
 
-ExBooking deliberately stops at decisions. Your application remains responsible
-for persistence, transactions, auth, tenancy, UI, calendar sync, notifications,
-CRM enrichment, routing forms, analytics, payments, retries, webhooks, and AI.
+A decision does not reserve capacity. Revalidate availability and persist the
+reservation in one transaction. Your application handles authorization, calendar
+sync, notifications and retries.
 
-A decision does not reserve capacity. Revalidate and persist against a coherent
-snapshot in your transaction. Retain the original rules, resource facts, policies,
-scorer and timezone data versions when you need to explain or replay a decision;
-the result contains ids and outcomes, not a complete input snapshot.
+For `ExBooking.assign/3`, pass only resources that are free for the entire slot.
+Use `:one` to pick the highest-ranked resource, `:collective` to return the full
+ranking or `:pool` to fill the requested capacity in rank order. See
+[Assignment & Policy](notebooks/assignment-and-policy.livemd) for examples.
 
-That split is the point: keep reusable booking math in one deterministic library,
-and keep product-specific orchestration in the product.
+To replay a decision, retain the original inputs, including the rules, resource
+facts, policies, scorer version and timezone data version. A decision records
+the outcome and identifiers, so it cannot reconstruct those inputs on its own.
 
 ## Calendar Data
 

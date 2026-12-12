@@ -41,9 +41,9 @@ tenancy, state machines, jobs, integrations, UI, and execution of returned inten
 
 ## Documentation ownership
 
-- The [spec index](docs/README.md#spec-index) maps `SP.00` through `SP.07` to
-  scope, structs, public API, algorithms, assignment, lifecycle, standards
-  interop, and validation respectively. Read the matching files and sections.
+- Use the [spec index](docs/README.md#spec-index) to find the owning contract.
+  In particular, `SP.08` covers original occurrences and continuation, `SP.09`
+  covers civil occurrences and `SP.10` covers date windows.
 - `docs/tasks/booking-tasks.md` is the single roadmap and acceptance checklist.
   Accepted designs need a spec and task entry before broad implementation.
 - `docs/research/` holds background evidence and decisions, using `R.NN-slug.md`.

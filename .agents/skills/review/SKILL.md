@@ -28,6 +28,10 @@ Inspect the mechanisms touched by the change:
 - Capacity and assignment: peak concurrent reservation sums, end/start adjacency,
   distinct resource identities, collective/preferred-resource behavior, exact
   ranking, missing fairness, numeric precision, and total tie-breaks.
+  Compare `:one` with the first `:collective` result under reversed input.
+  Include independent expected winners and a scorer that fails after a valid
+  candidate. Check invalid slots through `ExBooking.assign/3` as well as
+  request validation, since they use different error tags.
 - Public input and lifecycle: validated nested facts and options, the owning
   API's tagged-error contract, Decision rejection statuses, hold consistency,
   event payloads, and ordered intent tuples. A domain module may return reasons
