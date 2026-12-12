@@ -356,4 +356,21 @@ defmodule ExBooking.AssignmentTest do
       end
     end
   end
+
+  test "standalone assignment validates the slot before choosing or scoring resources" do
+    opts = [scorer: fn _, _ -> send(self(), :scored) end]
+
+    for slot <- [nil, %{}, Map.from_struct(@slot), %{@slot | start_at: nil}] do
+      assert {:error, {:invalid, :interval, :datetime_required}} =
+               ExBooking.assign([resource("a")], slot, opts)
+    end
+
+    assert {:error, {:invalid, :interval, :empty_or_reversed}} =
+             ExBooking.assign([], %{@slot | end_at: @slot.start_at}, [])
+
+    assert {:error, {:invalid, :opts, :not_a_keyword_list}} =
+             ExBooking.assign([], nil, :invalid)
+
+    refute_received :scored
+  end
 end

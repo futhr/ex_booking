@@ -136,6 +136,8 @@ defmodule ExBooking.PackageVerification do
     {:ok, [first, _]} = ExBooking.available_slots(meeting, [resource], [rule],
       now: now, from: ~U[2026-07-13 00:00:00Z], until: ~U[2026-07-14 00:00:00Z])
     ~U[2026-07-13 07:00:00Z] = first.start_at
+    {:error, {:invalid, :interval, :datetime_required}} = ExBooking.assign([resource], nil, [])
+    {:ok, [^resource]} = ExBooking.assign([resource], first, [])
     request = %ExBooking.Request{meeting_type_id: "intro", slot: first,
       invitee_timezone: "America/New_York"}
     {:ok, %ExBooking.Decision{status: :ok, resource_ids: ["host"]}} =

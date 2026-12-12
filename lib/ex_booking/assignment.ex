@@ -103,7 +103,10 @@ defmodule ExBooking.Assignment do
   def validate_options(_), do: {:error, {:invalid, :opts, :not_a_keyword_list}}
 
   @doc """
-  Picks the resource(s) that take a booking for `slot`.
+  Selects resources that the caller has already checked for availability.
+
+  Options and the slot are validated before scoring. Invalid slots return
+  the error from `ExBooking.Interval.validate/1`, even for an empty pool.
 
   Options: `:strategy` (default `:first_available`), `:scorer`,
   `:routing_context` (passed to the scorer), `:participants` (default `:one`),
@@ -128,17 +131,17 @@ defmodule ExBooking.Assignment do
   @spec assign([Resource.t()], Interval.t(), keyword()) ::
           {:ok, [Resource.t()]}
           | {:error, :no_eligible_resource | {:invalid, atom(), term()}}
-  def assign(resources, %Interval{} = slot, opts) do
+  def assign(resources, slot, opts) do
     with {:ok, opts} <- Options.validate(opts, @assign_opts),
          :ok <- Interval.validate(slot),
          :ok <- validate(resources, opts) do
-      assign_valid(resources, slot, opts)
+      assign_valid(resources, opts)
     end
   end
 
-  defp assign_valid([], %Interval{}, _), do: {:error, :no_eligible_resource}
+  defp assign_valid([], _), do: {:error, :no_eligible_resource}
 
-  defp assign_valid(resources, %Interval{}, opts) do
+  defp assign_valid(resources, opts) do
     strategy = Keyword.get(opts, :strategy, :first_available)
     scorer = Keyword.get(opts, :scorer)
     routing_context = Keyword.get(opts, :routing_context, %{})

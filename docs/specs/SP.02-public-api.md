@@ -6,7 +6,7 @@ ex_booking:
   status: normative
   priority: critical
   created: "2026-07-08"
-  updated: "2026-10-15"
+  updated: "2026-12-12"
   tags: ["api", "facade", "options", "error-vocabulary"]
   depends_on: ["R.01", "SP.01"]
 ---
@@ -283,8 +283,11 @@ Supported options:
         | {:error, :no_eligible_resource | {:invalid, atom(), term()}}
 ```
 
-Standalone assignment (SP.04) for consumers that run their own availability
-search but want kernel strategies.
+Use standalone assignment (SP.04) after filtering resources for availability.
+`assign/3` checks the options first and then calls `Interval.validate/1`,
+even for an empty resource list. A missing slot or a value that is not an
+`Interval` returns `{:error, {:invalid, :interval, :datetime_required}}`.
+A request passed to `decide/5` uses the separate `:slot` reasons below.
 
 ```elixir
 @spec expand_rrule(

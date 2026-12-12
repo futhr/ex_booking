@@ -337,6 +337,7 @@ File: `lib/ex_booking.ex`
 [x] expire_hold/2 emits pure hold-expiry decision and release intent.
 [x] mark_no_show/3 emits pure no-show decision.
 [x] assign/3 delegates standalone deterministic assignment.
+[x] Reject absent and malformed standalone slots before invoking the scorer.
 [x] expand_rrule/4 delegates RRULE subset expansion.
 [x] import_ics_free_busy/1 delegates ICS FREEBUSY normalization.
 [x] import_jscalendar_busy/1 delegates decoded JSCalendar busy mapping.
