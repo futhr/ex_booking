@@ -5,6 +5,21 @@ See [Conventional Commits](https://www.conventionalcommits.org) for commit guide
 
 <!-- changelog -->
 
+## [v0.3.1](https://github.com/futhr/ex_booking/compare/v0.3.0...v0.3.1) (2026-12-14)
+
+
+
+
+### Bug Fixes:
+
+* deps: refresh Decimal, Mint and HPAX for the quality checks by futhr
+
+* assignment: return interval errors for malformed standalone slots by futhr
+
+### Performance Improvements:
+
+* assignment: select one winner without sorting the entire pool by futhr
+
 ## [v0.3.0](https://github.com/futhr/ex_booking/compare/v0.2.3...v0.3.0) (2026-10-23)
 
 

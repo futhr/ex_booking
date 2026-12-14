@@ -43,7 +43,7 @@ processes and makes no database or network calls.
 ```elixir
 def deps do
   [
-    {:ex_booking, "~> 0.3.0"}
+    {:ex_booking, "~> 0.3.1"}
   ]
 end
 ```
