@@ -300,7 +300,8 @@ A request passed to `decide/5` uses the separate `:slot` reasons below.
 
 Expands the supported RFC 5545 RRULE subset over `:from`/`:until`. Supported
 parts are `FREQ=DAILY`, `FREQ=WEEKLY`, `INTERVAL`, `COUNT`, `UNTIL`, and weekly
-`BYDAY`. Unsupported parts fail explicitly.
+`BYDAY`. Unsupported parts fail explicitly. As in RFC 5545, numbers and dates
+consist of digits only: a sign, as in `COUNT=+3`, is malformed input.
 
 ```elixir
 @spec import_ics_free_busy(String.t()) ::
@@ -308,7 +309,8 @@ parts are `FREQ=DAILY`, `FREQ=WEEKLY`, `INTERVAL`, `COUNT`, `UNTIL`, and weekly
 ```
 
 Normalizes RFC 5545 iCalendar `FREEBUSY` periods from caller-supplied text into
-UTC busy intervals. No file or network I/O is performed.
+UTC busy intervals. A sign inside a date or time is malformed input. No file or
+network I/O is performed.
 
 ```elixir
 @spec import_jscalendar_busy(map()) ::

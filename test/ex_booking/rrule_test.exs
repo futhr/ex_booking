@@ -68,6 +68,17 @@ defmodule ExBooking.RRuleTest do
       assert {:error, {:invalid, :rrule, :byday}} = RRule.parse("FREQ=WEEKLY;BYDAY=XX")
       assert {:error, {:invalid, :rrule, :byday}} = RRule.parse("FREQ=WEEKLY;BYDAY=")
     end
+
+    test "rejects a sign in a number or date" do
+      assert {:error, {:invalid, :rrule, :interval}} = RRule.parse("FREQ=DAILY;INTERVAL=+2")
+      assert {:error, {:invalid, :rrule, :count}} = RRule.parse("FREQ=DAILY;COUNT=+3")
+
+      for until <- ~w(+0260713T090000Z 2026+713T090000Z 20260713T+90000Z 20260713T0900-0Z) do
+        assert {:error, {:invalid, :rrule, :until}} = RRule.parse("FREQ=DAILY;UNTIL=#{until}")
+      end
+
+      assert {:ok, %RRule{interval: 2, count: 3}} = RRule.parse("FREQ=DAILY;INTERVAL=2;COUNT=03")
+    end
   end
 
   describe "expand/5" do

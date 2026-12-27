@@ -255,6 +255,7 @@ records reproductions, commit evidence, measurements and remaining limitations.
 - [x] Validate native JSCalendar keys and exact tokens, bound duration arithmetic,
   and traverse nested Groups without repeated merges (SP.06).
 - [x] Reject empty RRULE parts and BYDAY elements; check DTSTART zone conversion (SP.06).
+- [x] Reject signs in RRULE numbers and in RRULE and FREEBUSY dates (SP.02).
 - [x] Preflight supplied hold shape before availability rejection (SP.05).
 - [x] Correct snapshot, metadata, precision and grid documentation; retain
   executable evidence for existing non-divisor clock steps (SP.00/SP.02/SP.03/SP.05).

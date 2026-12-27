@@ -529,8 +529,8 @@ defmodule ExBooking.RRule do
   defp parse_positive(nil, default, _), do: {:ok, default}
 
   defp parse_positive(value, _, field) do
-    case Integer.parse(value) do
-      {integer, ""} when integer > 0 -> {:ok, integer}
+    case digits(value) do
+      {:ok, integer} when integer > 0 -> {:ok, integer}
       _ -> {:error, {:invalid, :rrule, field}}
     end
   end
@@ -701,9 +701,9 @@ defmodule ExBooking.RRule do
   defp parse_utc(_), do: {:error, :invalid}
 
   defp parse_date(<<year::binary-size(4), month::binary-size(2), day::binary-size(2)>>) do
-    with {year, ""} <- Integer.parse(year),
-         {month, ""} <- Integer.parse(month),
-         {day, ""} <- Integer.parse(day) do
+    with {:ok, year} <- digits(year),
+         {:ok, month} <- digits(month),
+         {:ok, day} <- digits(day) do
       Date.new(year, month, day)
     else
       _ -> {:error, :invalid}
@@ -711,12 +711,19 @@ defmodule ExBooking.RRule do
   end
 
   defp parse_time(<<hour::binary-size(2), minute::binary-size(2), second::binary-size(2)>>) do
-    with {hour, ""} <- Integer.parse(hour),
-         {minute, ""} <- Integer.parse(minute),
-         {second, ""} <- Integer.parse(second) do
+    with {:ok, hour} <- digits(hour),
+         {:ok, minute} <- digits(minute),
+         {:ok, second} <- digits(second) do
       Time.new(hour, minute, second)
     else
       _ -> {:error, :invalid}
     end
+  end
+
+  # `Integer.parse/1` also takes a sign, which the RFC 5545 grammar refuses here.
+  defp digits(value) do
+    if Regex.match?(~r/\A[0-9]+\z/, value),
+      do: {:ok, String.to_integer(value)},
+      else: :error
   end
 end

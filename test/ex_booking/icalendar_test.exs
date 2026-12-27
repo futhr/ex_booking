@@ -94,6 +94,18 @@ defmodule ExBooking.ICalendarTest do
                ICalendar.free_busy("FREEBUSY:20260713T250000Z/20260713T253000Z")
     end
 
+    test "rejects a sign inside a date or time" do
+      for date <- ~w(+0260713 -0010713 2026+713 202607+3) do
+        assert {:error, {:invalid, :freebusy, :date}} =
+                 ICalendar.free_busy("FREEBUSY:#{date}T090000Z/PT30M")
+      end
+
+      for time <- ~w(+90000 09+000 0900+0 -00000) do
+        assert {:error, {:invalid, :freebusy, :time}} =
+                 ICalendar.free_busy("FREEBUSY:20260713T#{time}Z/PT30M")
+      end
+    end
+
     test "rejects empty durations" do
       assert {:error, {:invalid, :freebusy, :duration}} =
                ICalendar.free_busy("FREEBUSY:20260713T090000Z/P")
