@@ -82,7 +82,7 @@ jobs:
       - name: Publish package and documentation to Hex.pm
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes --wait
 
       - name: Verify published registry bytes
         run: |
