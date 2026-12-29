@@ -64,6 +64,15 @@ defmodule ExBooking.PackageVerification do
 
     File.write!(Path.join(consumer, "civil_verify.exs"), """
     false = Enum.any?(Application.started_applications(), fn {app, _, _} -> app in [:ex_booking, :tz] end)
+    false = Code.ensure_loaded?(Sequent)
+    start = ~U[1970-01-01 00:00:00.000000Z]
+    interval = ExBooking.Interval.new!(start, DateTime.add(start, 1, :second))
+    reservation = %ExBooking.Reservation{interval: interval, capacity_consumed: 2}
+    index = ExBooking.Occupancy.index([reservation, reservation])
+    0 = ExBooking.Occupancy.peak(index, -1, 0)
+    4 = ExBooking.Occupancy.peak(index, 0, 1_000_000)
+    0 = ExBooking.Occupancy.peak(index, 1_000_000, 1_000_001)
+
     dated = %ExBooking.DatedOccurrence{on: ~D[2024-02-29],
       starts_at: ~U[2024-02-28 23:30:00.123456Z], reference: "no-start"}
     {:ok, [^dated]} = ExBooking.date_window([dated], dated.on, dated.on)

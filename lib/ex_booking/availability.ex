@@ -35,6 +35,7 @@ defmodule ExBooking.Availability do
   alias ExBooking.AvailabilityRule
   alias ExBooking.Interval
   alias ExBooking.MeetingType
+  alias ExBooking.Occupancy
   alias ExBooking.Options
   alias ExBooking.Policy
   alias ExBooking.Request
@@ -341,21 +342,34 @@ defmodule ExBooking.Availability do
         {resource, rule, offerable}
       end)
 
-    offerables
-    |> Enum.flat_map(fn {_, _, offerable} ->
-      Slotting.generate_all(
-        offerable,
-        meeting_type.duration_min,
-        step(meeting_type),
-        slotting_opts
-      )
-    end)
-    |> Enum.uniq_by(&DateTime.to_unix(&1.start_at, :microsecond))
-    |> Enum.sort_by(& &1.start_at, DateTime)
-    |> Enum.filter(
-      &(offered_seats(offerables, meeting_type, &1, now) >= meeting_type.capacity_required)
-    )
+    slots =
+      offerables
+      |> Enum.uniq_by(fn {_, _, offerable} -> offerable end)
+      |> Enum.flat_map(fn {_, _, offerable} ->
+        Slotting.generate_all(
+          offerable,
+          meeting_type.duration_min,
+          step(meeting_type),
+          slotting_opts
+        )
+      end)
+      |> Enum.uniq_by(&DateTime.to_unix(&1.start_at, :microsecond))
+      |> Enum.sort_by(& &1.start_at, DateTime)
+
+    pools = Enum.map(offerables, &prepare_pool(&1, slots))
+    Enum.filter(slots, &enough_seats?(pools, meeting_type, &1, now))
   end
+
+  defp prepare_pool({resource, rule, offerable}, [_, _ | _]) do
+    reservations =
+      Enum.reduce(resource.busy, resource.reservations, fn interval, acc ->
+        [%Reservation{interval: interval, capacity_consumed: resource.capacity} | acc]
+      end)
+
+    {resource, rule, offerable, Occupancy.index(reservations)}
+  end
+
+  defp prepare_pool({resource, rule, offerable}, _), do: {resource, rule, offerable, nil}
 
   defp resource_slots(meeting_type, resource, rule, {from, until, now}, slotting_opts) do
     meeting_type
@@ -373,14 +387,20 @@ defmodule ExBooking.Availability do
     Enum.all?(pairs, fn {resource, rule} -> Policy.violations(slot, rule, resource, now) == [] end)
   end
 
-  defp offered_seats(offerables, meeting_type, slot, now) do
-    Enum.reduce(offerables, 0, fn {resource, rule, offerable}, total ->
-      if offerable?(offerable, slot) and Policy.violations(slot, rule, resource, now) == [] do
-        total + available_seats(resource, meeting_type, rule, slot)
-      else
-        total
-      end
-    end)
+  defp enough_seats?(pools, meeting_type, slot, now) do
+    remaining =
+      Enum.reduce_while(pools, meeting_type.capacity_required, fn pool, need ->
+        seats = offered_seats(pool, meeting_type, slot, now)
+        if seats >= need, do: {:halt, 0}, else: {:cont, need - seats}
+      end)
+
+    remaining == 0
+  end
+
+  defp offered_seats({resource, rule, windows, index}, meeting_type, slot, now) do
+    if offerable?(windows, slot) and Policy.violations(slot, rule, resource, now) == [],
+      do: available_seats(resource, meeting_type, rule, slot, index),
+      else: 0
   end
 
   defp offerable?(offerable, slot), do: Enum.any?(offerable, &Interval.contains?(&1, slot))
@@ -712,19 +732,29 @@ defmodule ExBooking.Availability do
     |> Enum.map(&{:conflict, resource.id, &1})
   end
 
-  defp available_seats(resource, meeting_type, rule, slot) do
+  defp available_seats(resource, meeting_type, rule, slot, index \\ nil) do
     %{before_min: before_min, after_min: after_min} = effective_buffers(meeting_type, rule)
     inflated = Interval.inflate(slot, before_min, after_min)
 
-    if Enum.any?(resource.busy, &Interval.overlaps?(inflated, &1)) do
-      0
-    else
-      consumed = peak_consumption(resource.reservations, inflated)
-      max(resource.capacity - consumed, 0)
-    end
+    consumed = peak_consumption(resource, inflated, index)
+    max(resource.capacity - consumed, 0)
   end
 
-  defp peak_consumption(reservations, interval) do
+  defp peak_consumption(resource, interval, nil) do
+    if Enum.any?(resource.busy, &Interval.overlaps?(interval, &1)),
+      do: resource.capacity,
+      else: reservation_peak(resource.reservations, interval)
+  end
+
+  defp peak_consumption(%{busy: [], reservations: []}, _, _), do: 0
+
+  defp peak_consumption(_, interval, index) do
+    first = DateTime.to_unix(interval.start_at, :microsecond)
+    last = DateTime.to_unix(interval.end_at, :microsecond)
+    Occupancy.peak(index, first, last)
+  end
+
+  defp reservation_peak(reservations, interval) do
     {_, peak} =
       reservations
       |> Enum.flat_map(&reservation_events(&1, interval))

@@ -314,3 +314,65 @@ existing = ExBooking.Interval.new!(~U[2026-07-13 09:00:00Z], ~U[2026-07-13 09:30
 
 Next: [Lifecycle & calendar interop](lifecycle-and-interop.livemd) — full
 decisions, holds, events, intents, and getting external calendar data in.
+
+## When can three more people join?
+
+A room has six seats. Three people leave at 10:30 and two others
+arrive. Can a new group of three stay from 10:00 until 11:00?
+
+```elixir
+start = ~U[2027-01-04 10:00:00.000000Z]
+handover = ~U[2027-01-04 10:30:00.000000Z]
+
+meeting = %ExBooking.MeetingType{
+  id: "group",
+  duration_min: 60,
+  slot_interval_min: 30,
+  participants: :pool,
+  capacity_required: 3
+}
+
+rule = %ExBooking.AvailabilityRule{
+  timezone: "Etc/UTC",
+  windows: [%{weekday: 1, start_time: ~T[10:00:00], end_time: ~T[11:30:00]}]
+}
+
+fits? = fn arrival ->
+  room = %ExBooking.Resource{
+    id: "room",
+    timezone: "Etc/UTC",
+    capacity: 6,
+    reservations: [
+      %ExBooking.Reservation{
+        interval: ExBooking.Interval.new!(start, handover),
+        capacity_consumed: 3
+      },
+      %ExBooking.Reservation{
+        interval: ExBooking.Interval.new!(arrival, ~U[2027-01-04 11:00:00Z]),
+        capacity_consumed: 2
+      }
+    ]
+  }
+
+  {:ok, slots} =
+    ExBooking.available_slots(meeting, [room], [rule],
+      now: ~U[2027-01-03 10:00:00Z],
+      from: start,
+      until: ~U[2027-01-04 11:30:00Z]
+    )
+
+  Enum.any?(slots, &DateTime.compare(&1.start_at, start) == :eq)
+end
+
+{fits?.(handover), fits?.(DateTime.add(handover, -1, :microsecond))}
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+{true, false}
+```
+
+Seats become available at the instant a booking ends. Move the
+arrival one microsecond earlier and five people briefly share the
+room. Only one seat remains for the new group during that overlap.

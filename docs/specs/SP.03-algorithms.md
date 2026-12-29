@@ -6,7 +6,7 @@ ex_booking:
   status: normative
   priority: critical
   created: "2026-07-08"
-  updated: "2026-09-11"
+  updated: "2026-12-29"
   tags: ["interval", "schedule", "availability", "slotting", "policy"]
   depends_on: ["SP.01"]
 ---
@@ -241,9 +241,32 @@ O(A + B + output size). Metadata on each remainder comes from its merged minuend
 ## Peak concurrent pool consumption
 
 Resource capacity represents interchangeable seats within a fixed resource.
-Clip reservations to the buffer-inflated request, sort their start/end deltas
-by UTC microseconds, and subtract peak simultaneous consumption from capacity.
-At equal instants, ends precede starts to retain half-open semantics. Generic
-busy intervals still block every seat. Remaining capacity is clamped to zero.
+For each buffer-inflated request subtract the largest simultaneous sum
+of occupied seats and clamp the remainder to zero. A generic busy
+interval blocks every seat. One request may clip reservations to its
+bounds and sweep signed deltas, with ends before starts at a tie.
+
+When testing many slots, build an occupancy index once per resource
+from the validated snapshot. Combine every change at the same UTC
+microsecond. A leaf holds the load between consecutive changes. At a
+split the left side ends just before the change and the right includes
+the new load. The maximum over both sides is reusable only when the
+query contains that entire subtree. Never carry the index into a later
+snapshot. Index a busy interval as consuming the full resource capacity.
+A nonempty interval ending exactly at the split visits only
+the left side. One starting there visits only the right.
+
+Identical offerable windows need only generate one candidate grid.
+Every resource still contributes independently. Validate the complete
+snapshot before searching. When filtering candidate slots, stop adding
+seats once the requirement is met because each contribution is
+nonnegative. Eligibility and assignment still need all resources.
+
+The lower-level `ExBooking.Occupancy.index/1` takes validated reservations.
+Use `ExBooking.Occupancy.peak/3` with that opaque index and two Unix
+microsecond integers in increasing order. The empty snapshot has peak
+zero. Both functions require these preconditions. The facade remains
+responsible for validating caller data and returning tagged errors.
+
 Assignment chooses resources that each retain their allocated capacity throughout
 the entire interval; the kernel does not migrate an allocation between resources.
