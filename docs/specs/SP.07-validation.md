@@ -6,7 +6,7 @@ ex_booking:
   status: normative
   priority: high
   created: "2026-07-08"
-  updated: "2026-10-23"
+  updated: "2026-12-29"
   tags: ["tests", "quality-gates", "coverage", "properties"]
   depends_on: ["SP.03"]
 ---
@@ -148,6 +148,27 @@ ratios are local evidence and are never assertions in correctness tests.
 A full benchmark run uses 2 seconds of warmup, 5 seconds of timing, and 1 second of memory measurement per scenario. The tracked report is produced only by full runs. Smoke output is ignored and separate. Scenarios must return successful nonempty results before timing; the JSCalendar Group fixture uses the standard entries array. Recorded input construction is part of workload cost. Weekly CI checks security independently of new commits. Mix and GitHub Actions version updates are maintained manually and require the full gate. Hosted workflow execution, registry publication and release provenance cannot be certified by local gates.
 
 ## Audit regression traceability
+
+For A17 compare the indexed peak against an independent count at the
+start and at every reservation start inside the request. Generate
+weighted, overlapping and duplicate reservations and reverse their
+order. Include a tied end and start, a one-microsecond overlap, elapsed
+UTC time before 1970, buffers and a query covering several changes.
+Compare assembly and single-request eligibility on the same snapshot.
+
+Check the compiled range lookup separately in the verification project.
+A query spanning a split must agree with the maximum of the occupied
+parts. Dropping an endpoint or trusting a cached maximum for a partial
+range must break the check. Report the tree shapes covered. In a separate
+Lean model, prove the lookup agrees with a direct traversal at arbitrary
+depth when each cached maximum is correct. Keep that mathematical claim
+separate from execution of the compiled Elixir and index construction.
+A local availability decision does not reserve a seat.
+
+Reproduce the tied boundary and the one-microsecond overlap in the
+assignment notebook. From the extracted package, count duplicate
+reservations and check both endpoints without starting the application
+or installing Sequent.
 
 The logical findings A02–A17 each have named regressions tagged with their
 audit ID. Run the whole set with `mix test --only audit_finding`, or one finding

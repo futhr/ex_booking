@@ -16,6 +16,14 @@ Legend:
 [-] delegated / not an in-repo task
 ```
 
+## Pool availability (SP.03 and SP.07, A17)
+
+- [x] Reuse the occupancy index for a grid of requests. Check every
+  queried peak against direct counts and confirm the same decisions
+  through single-request validation.
+- [x] Verify the boundary rules on compiled code and benchmark sparse,
+  busy and single-slot grids. Keep proof tools out of the Hex archive.
+
 ## October dependency and CI cache maintenance
 
 - [x] Refresh dependency versions and review their release notes.

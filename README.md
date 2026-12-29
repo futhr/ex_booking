@@ -163,6 +163,13 @@ Use `:one` to pick the highest-ranked resource, `:collective` to return the full
 ranking or `:pool` to fill the requested capacity in rank order. See
 [Assignment & Policy](notebooks/assignment-and-policy.livemd) for examples.
 
+Pool capacity uses the largest simultaneous seat count during the
+buffered meeting. If three people leave at 10:30 and two arrive at
+10:30, the peak is three. Move the arrival one microsecond earlier and
+the peak becomes five. When checking many slots, ExBooking builds an
+occupancy index for each resource in the supplied snapshot. See the
+[range proofs and tests](https://github.com/futhr/ex_booking/blob/main/verification/README.md).
+
 To replay a decision, retain the original inputs, including the rules, resource
 facts, policies, scorer version and timezone data version. A decision records
 the outcome and identifiers, so it cannot reconstruct those inputs on its own.
@@ -222,10 +229,10 @@ mix bench           # full local measurement run
 ```
 
 The full `mix bench` report is included in HexDocs as the performance page.
-Each scenario is checked for a successful result before timing. Input construction
-is included, and results describe the recorded machine and workloads; ratios
-between different scenarios are not before/after speedups. Smoke runs never
-overwrite this performance evidence.
+Each scenario is checked for a successful result before timing. BK.16 checks a grid
+against 500 prebuilt, weighted reservations. Compare the same scenario
+on the same machine when evaluating a change. The smoke run leaves the
+full report intact.
 
 ## Development
 
