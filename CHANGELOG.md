@@ -5,6 +5,19 @@ See [Conventional Commits](https://www.conventionalcommits.org) for commit guide
 
 <!-- changelog -->
 
+## [v0.3.2](https://github.com/futhr/ex_booking/compare/v0.3.1...v0.3.2) (2026-12-29)
+
+
+
+
+### Bug Fixes:
+
+* calendar: refuse signed numbers in RRULE and FREEBUSY by Tobias Bohwalli
+
+### Performance Improvements:
+
+* availability: index seat changes across pool slots by Tobias Bohwalli
+
 ## [v0.3.1](https://github.com/futhr/ex_booking/compare/v0.3.0...v0.3.1) (2026-12-14)
 
 
