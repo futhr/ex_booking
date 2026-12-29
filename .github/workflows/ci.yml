@@ -6,7 +6,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "17 6 * * 1"
+    # Fridays, so that the results are in for the weekend.
+    - cron: "17 4 * * 5"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
