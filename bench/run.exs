@@ -9,6 +9,7 @@ defmodule ExBooking.Bench do
   alias ExBooking.JSCalendar
   alias ExBooking.MeetingType
   alias ExBooking.Request
+  alias ExBooking.Reservation
   alias ExBooking.Resource
   alias ExBooking.RRule
   alias ExBooking.Schedule
@@ -59,6 +60,8 @@ defmodule ExBooking.Bench do
     rules = List.duplicate(rule(), 100)
     meeting_type = meeting_type()
     slot = request.slot
+    room = room_with_reservations(500)
+    pool = %{meeting_type | participants: :pool, capacity_required: 3, slot_interval_min: 5}
 
     %{
       "BK.01 interval merge 2k intervals" => fn ->
@@ -147,8 +150,22 @@ defmodule ExBooking.Bench do
           rules,
           @base
         )
+      end,
+      "BK.16 pool grid with 500 weighted reservations" => fn ->
+        Availability.assemble(pool, [room], [rule()], horizon(1))
       end
     }
+  end
+
+  defp room_with_reservations(count) do
+    reservations =
+      for i <- 1..count do
+        first = DateTime.add(@base, 510 + rem(i * 47, 480), :minute)
+        last = DateTime.add(first, 1 + rem(i, 39), :minute)
+        %Reservation{interval: Interval.new!(first, last), capacity_consumed: 1 + rem(i, 3)}
+      end
+
+    %Resource{id: "room", timezone: "Etc/UTC", capacity: 47, reservations: reservations}
   end
 
   defp description(true) do
@@ -156,7 +173,7 @@ defmodule ExBooking.Bench do
   end
 
   defp description(false) do
-    "Full benchmark run (2s warmup, 5s measurement, 1s memory per scenario). Input construction is included. Memory means cumulative process allocations, including garbage-collected memory. Results describe distinct workloads on the recorded machine; cross-scenario ratios are not before/after speedups."
+    "Full benchmark run (2s warmup, 5s measurement, 1s memory per scenario). BK.16 uses a prebuilt reservation snapshot. Other scenarios include the work inside their timed function. Memory means cumulative process allocations, including garbage-collected memory. Results describe distinct workloads on the recorded machine; cross-scenario ratios are not before/after speedups."
   end
 
   defp horizon(days) do
