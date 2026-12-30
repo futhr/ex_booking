@@ -9,8 +9,7 @@ defmodule ExBooking.Verification.MixProject do
       elixirc_paths: ["lib", Path.expand("../lib/ex_booking/occupancy.ex", __DIR__)],
       deps: [
         # Check the compiled range lookup without shipping a solver in ExBooking.
-        {:sequent,
-         github: "futhr/sequent", ref: "ffb4dbf6dd3db627fe24b10d736e457da47b4e8c", runtime: false}
+        {:sequent, "0.1.0-dev.1", runtime: false}
       ]
     ]
   end
